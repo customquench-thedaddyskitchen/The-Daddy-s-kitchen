@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Daddy's Kitchen - Review & Reward</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Roboto:wght@400;500&display=swap');
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      background: linear-gradient(160deg, #111, #1c1c1c);
+      color: #eaeaea;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    header {
+      background: #000;
+      color: #d4af37;
+      padding: 20px;
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 1.5px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+    header h2 {
+      margin: 5px 0 0 0;
+      font-size: 0.9rem;
+      font-weight: normal;
+      color: #eaeaea;
+      letter-spacing: 2px;
+    }
+    .container {
+      padding: 50px 20px;
+    }
+    h2 {
+      font-family: 'Playfair Display', serif;
+      color: #d4af37;
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+    p {
+      font-size: 1rem;
+      color: #ccc;
+    }
+    .stars {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 20px 0;
+      font-size: 2rem;
+      cursor: pointer;
+    }
+    .star {
+      color: #555;
+      transition: color 0.2s;
+    }
+    .star.selected {
+      color: #d4af37;
+    }
+    textarea {
+      width: 90%;
+      max-width: 500px;
+      height: 100px;
+      margin-top: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 1rem;
+    }
+    .post-btn {
+      display: inline-block;
+      background: #d4af37;
+      color: #000;
+      font-size: 1.1rem;
+      padding: 10px 25px;
+      margin: 20px 0;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+      border: none;
+    }
+    .reward {
+      margin-top: 30px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid #d4af37;
+      border-radius: 12px;
+      display: none;
+    }
+    .reward h3 {
+      color: #d4af37;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+    .reward p {
+      color: #e0e0e0;
+      font-size: 1.05rem;
+    }
+    footer {
+      background: #000;
+      color: #aaa;
+      padding: 12px;
+      font-size: 0.9rem;
+    }
+    footer b {
+      color: #d4af37;
+    }
+    /* ✅ Custom Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #222;
+      color: #fff;
+      padding: 12px 25px;
+      border-radius: 8px;
+      border: 1px solid #d4af37;
+      display: none;
+      font-size: 1rem;
+      z-index: 999;
+      box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>The Daddy's Kitchen</h1>
+    <h2>CAFÉ & FINE DINE RESTAURANT</h2>
+  </header>
+
+  <div class="container">
+    <h2>We Value Your Feedback</h2>
+    <p>Rate your experience and share your thoughts below.</p>
+
+    <!-- Stars -->
+    <div class="stars" id="stars">
+      <span class="star" data-value="1">★</span>
+      <span class="star" data-value="2">★</span>
+      <span class="star" data-value="3">★</span>
+      <span class="star" data-value="4">★</span>
+      <span class="star" data-value="5">★</span>
+    </div>
+
+    <!-- Textbox -->
+    <textarea id="feedbackText" placeholder="Share details of your own experience at this place"></textarea><br>
+
+    <!-- Post Button -->
+    <button class="post-btn" id="postBtn">Post</button>
+
+    <!-- Reward Section -->
+    <div class="reward" id="rewardBox">
+      <h3>🎉 Congratulations! 🎉</h3>
+      <p>You’ve unlocked <b>10% OFF</b> on your bill.</p>
+      <p>👉 Show this screen at our billing counter to claim your discount.</p>
+    </div>
+  </div>
+
+  <footer>
+    Thank you for visiting <b>The Daddy's Kitchen</b> <br>
+    Customised Bottles by <b>CustomQuench</b> 📞 9131667370
+  </footer>
+
+  <!-- ✅ Toast Box -->
+  <div class="toast" id="toastBox">Thanks for your feedback ✅</div>
+
+  <script>
+    let selectedRating = 0;
+    const stars = document.querySelectorAll(".star");
+
+    stars.forEach(star => {
+      star.addEventListener("click", () => {
+        selectedRating = parseInt(star.getAttribute("data-value"));
+        stars.forEach(s => s.classList.remove("selected"));
+        for (let i = 0; i < selectedRating; i++) {
+          stars[i].classList.add("selected");
+        }
+
+        // ✅ Agar 4 ya 5 star click hua to turant redirect
+        if (selectedRating >= 4) {
+          sessionStorage.setItem("reviewDone", "yes");
+          window.location.href =
+            "https://search.google.com/local/writereview?placeid=ChIJGZn3ge9pfDkRJzLAIZB4f7k";
+        }
+      });
+    });
+
+    function showToast(message) {
+      const toast = document.getElementById("toastBox");
+      toast.innerText = message;
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 3000);
+    }
+
+    document.getElementById("postBtn").addEventListener("click", () => {
+      if (selectedRating === 0) {
+        showToast("⚠️ Please select a star rating first!");
+        return;
+      }
+
+      if (selectedRating <= 3) {
+        showToast("✅ Thanks for your feedback!");
+        document.getElementById("feedbackText").value = "";
+        selectedRating = 0;
+        stars.forEach(s => s.classList.remove("selected"));
+      }
+    });
+
+    // Page load par check karo
+    window.onload = function () {
+      if (sessionStorage.getItem("reviewDone") === "yes") {
+        document.getElementById("stars").style.display = "none";
+        document.getElementById("feedbackText").style.display = "none";
+        document.getElementById("postBtn").style.display = "none";
+        document.getElementById("rewardBox").style.display = "block";
+      }
+    };
+
+    // Back hone par reload force karo
+    window.addEventListener("pageshow", function (event) {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    });
+  </script>
+
+</body>
+</html>
